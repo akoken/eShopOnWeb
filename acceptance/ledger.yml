@@ -1,0 +1,44 @@
+schema_version: "1.0"
+criteria:
+  - ac_uid: 4ef08d41-7937-4147-8a04-aa778c6c3a38
+    local_id: AC-002
+    brief_origin: 001-terminal-b-docs
+    audience: developer
+    source: native
+    state: new
+    criterion: The note's body is exactly one sentence saying the file exists only to exercise an orchestrated brief
+    scenarios:
+      - scenario_uid: aee28fdf-fb76-4582-8276-1ba8babb76a3
+        text: Given the note docs/acceptance-test-terminal-b.md When a reader reads its body below the heading Then it holds exactly one sentence, and that sentence says the file exists only to exercise an orchestrated brief
+        test_refs:
+          - brief.md#AC-002
+    method: ai-fallback
+    persistence: ephemeral
+  - ac_uid: 8a96ba67-89a9-4567-9a84-f7a30281a80f
+    local_id: AC-001
+    brief_origin: 001-terminal-b-docs
+    audience: developer
+    source: native
+    state: new
+    criterion: The repository holds a docs note docs/acceptance-test-terminal-b.md whose heading is "Acceptance test terminal B"
+    scenarios:
+      - scenario_uid: 1dfb7800-77e5-4bd9-80df-25930503a70f
+        text: Given the brief's branch When a reader opens docs/acceptance-test-terminal-b.md Then the file exists and its only heading reads "Acceptance test terminal B"
+        test_refs:
+          - brief.md#AC-001
+    method: ai-fallback
+    persistence: ephemeral
+  - ac_uid: dccd3d61-1e2c-4395-9868-b11c77145856
+    local_id: AC-003
+    brief_origin: 001-terminal-b-docs
+    audience: developer
+    source: native
+    state: new
+    criterion: The change adds the note and changes nothing else
+    scenarios:
+      - scenario_uid: 0db591ee-15ff-482c-8c2c-c99d3b4f99b5
+        text: Given the brief's branch compared with main When the changed files are listed Then the only changed path is docs/acceptance-test-terminal-b.md, added as a new file
+        test_refs:
+          - brief.md#AC-003
+    method: ai-fallback
+    persistence: ephemeral
