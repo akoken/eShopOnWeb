@@ -1,0 +1,30 @@
+schema_version: "1.0"
+criteria:
+  - ac_uid: 3626881b-5793-4401-a26d-20bdee79a135
+    local_id: AC-001
+    brief_origin: 000-terminal-a-readme
+    audience: developer
+    source: native
+    state: new
+    criterion: The README has a section headed "Acceptance test terminal A" whose body is exactly one sentence stating that the section exists only to exercise an orchestrated brief
+    scenarios:
+      - scenario_uid: efc0e27c-e9a0-4203-83ac-8ae6566fc2d0
+        text: Given the repository README on the brief's branch When a reader opens it Then they find a section headed "Acceptance test terminal A" containing exactly one sentence that says it exists only to exercise an orchestrated brief
+        test_refs:
+          - .aura/artifacts/briefs/000-terminal-a-readme/brief.md#AC-001
+    method: ai-fallback
+    persistence: ephemeral
+  - ac_uid: 9eccb254-809d-43f7-8535-7f47b8c30659
+    local_id: AC-002
+    brief_origin: 000-terminal-a-readme
+    audience: developer
+    source: native
+    state: new
+    criterion: "The change set contains nothing other than that README section: no other file and no other part of the README differs from main"
+    scenarios:
+      - scenario_uid: 5da229fa-bd48-45e7-9e77-b00751c8c093
+        text: Given the brief's branch compared with main When the differences are listed Then the only difference is the added "Acceptance test terminal A" section in README.md
+        test_refs:
+          - .aura/artifacts/briefs/000-terminal-a-readme/brief.md#AC-002
+    method: ai-fallback
+    persistence: ephemeral
