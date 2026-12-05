@@ -1,9 +1,8 @@
 ﻿using Mediator;
-using Microsoft.eShopWeb.Web.ViewModels;
 
 namespace Microsoft.eShopWeb.Web.Features.OrderDetails;
 
-public class GetOrderDetails : IRequest<OrderDetailViewModel>
+public class GetOrderDetails : IRequest<GetOrderDetailsResult>
 {
     public string UserName { get; set; }
     public int OrderId { get; set; }

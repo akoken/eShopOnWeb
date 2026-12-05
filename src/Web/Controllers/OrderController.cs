@@ -21,7 +21,7 @@ public class OrderController : Controller
 
     [HttpGet]
     public async Task<IActionResult> MyOrders()
-    {   
+    {
         Guard.Against.Null(User?.Identity?.Name, nameof(User.Identity.Name));
         var viewModel = await _mediator.Send(new GetMyOrders(User.Identity.Name));
 
@@ -32,13 +32,15 @@ public class OrderController : Controller
     public async Task<IActionResult> Detail(int orderId)
     {
         Guard.Against.Null(User?.Identity?.Name, nameof(User.Identity.Name));
-        var viewModel = await _mediator.Send(new GetOrderDetails(User.Identity.Name, orderId));
+        // The buyer is always the signed-in user; no route, query, form or
+        // header value can name another buyer.
+        var result = await _mediator.Send(new GetOrderDetails(User.Identity.Name, orderId));
 
-        if (viewModel == null)
+        return result.Status switch
         {
-            return BadRequest("No such order found for this user.");
-        }
-
-        return View(viewModel);
+            GetOrderDetailsStatus.Found => View(result.OrderDetail),
+            GetOrderDetailsStatus.NotFound => NotFound(),
+            _ => Forbid()
+        };
     }
 }
