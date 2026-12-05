@@ -31,6 +31,26 @@ Some of the things seen in the functional tests include:
 - [Testing endpoints that are secured by authorization](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/FunctionalTests/Web/Controllers/AccountControllerSignIn.cs)
 - [Testing Redirect on anonymous login](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/FunctionalTests/Web/Controllers/OrderControllerIndex.cs)
 
+## Acceptance Tests
+
+The [acceptance test project](https://github.com/NimblePros/eShopOnWeb/tree/main/tests/acceptance) (`tests/acceptance/eShopOnWeb.AcceptanceTests.csproj`, MSTest) checks acceptance criteria end to end over HTTP against the Web app. It is split into layers, and each layer may only talk to the one below it:
+
+- `features/` - the test cases. Each test names the scenario it proves in a `// aura-scenario: <title>` comment directly above the test method. For example, [OrderDetailOwnershipTests](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/acceptance/features/OrderDetailOwnershipTests.cs) checks that an order's detail page is shown only to the buyer who placed the order.
+- `dsl/` - the domain vocabulary the tests use, such as `PlaceOrderAs`, `OpenOrderDetailAs` and `OrderDetailIsAccessDenied`. The DSL never talks to HTTP directly.
+- `drivers/` - the only layer that talks to the app. `HttpDriver` signs in through the Identity login form, keeps one cookie session per buyer, and submits forms with their antiforgery token.
+
+By default the HTTP driver hosts the Web app in-process with `WebApplicationFactory`, using the Development environment's in-memory database and seed data. You need no running server:
+
+```bash
+dotnet test tests/acceptance/eShopOnWeb.AcceptanceTests.csproj
+```
+
+To run the same tests against an app that is already running in the Development environment, set `AURA_ACCEPTANCE_BASE_URL` to its base address:
+
+```bash
+AURA_ACCEPTANCE_BASE_URL=<base-url-of-the-running-app>/ dotnet test tests/acceptance/eShopOnWeb.AcceptanceTests.csproj
+```
+
 ## Architecture Tests
 
 We have examples of architecture tests in the [sadukie/ArchUnitNET-tests branch](https://github.com/NimblePros/eShopOnWeb/tree/sadukie/ArchUnitNET-tests). Sadukie covers these architecture tests in:
