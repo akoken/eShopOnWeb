@@ -5,6 +5,8 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <RootNamespace>Microsoft.eShopWeb.Acceptance</RootNamespace>
+    <!-- Every dotnet test of this project (gate, CI, local) applies the gate rule. -->
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)acceptance.runsettings</RunSettingsFilePath>
   </PropertyGroup>
 
   <ItemGroup>

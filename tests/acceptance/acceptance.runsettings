@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acceptance gate rule: the run is green only when scenarios really ran.
+     An inconclusive or not-runnable scenario fails the run, and so does a run
+     whose filter selected no test at all. Skipped ([Ignore]d) scenarios are
+     caught by features/AcceptanceGateGuardTests. -->
+<RunSettings>
+  <RunConfiguration>
+    <TreatNoTestsAsError>true</TreatNoTestsAsError>
+  </RunConfiguration>
+  <MSTest>
+    <MapInconclusiveToFailed>true</MapInconclusiveToFailed>
+    <MapNotRunnableToFailed>true</MapNotRunnableToFailed>
+  </MSTest>
+</RunSettings>

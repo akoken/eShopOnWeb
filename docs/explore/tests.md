@@ -51,6 +51,14 @@ To run the same tests against an app that is already running in the Development 
 AURA_ACCEPTANCE_BASE_URL=<base-url-of-the-running-app>/ dotnet test tests/acceptance/eShopOnWeb.AcceptanceTests.csproj
 ```
 
+A run passes only when its scenarios actually ran. The project points `dotnet test` at [`acceptance.runsettings`](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/acceptance/acceptance.runsettings) through `RunSettingsFilePath`, so every run (local, CI or a gate) follows these rules:
+
+- An inconclusive (`Assert.Inconclusive`) or not-runnable test counts as failed.
+- A run whose `--filter` selects no test fails.
+- A skipped (`[Ignore]`d) test class or method fails the run through `AcceptanceGateGuardTests`, which lists every skipped scenario by name.
+
+Do not switch a scenario off with `[Ignore]`. Fix it or remove it.
+
 ## Architecture Tests
 
 We have examples of architecture tests in the [sadukie/ArchUnitNET-tests branch](https://github.com/NimblePros/eShopOnWeb/tree/sadukie/ArchUnitNET-tests). Sadukie covers these architecture tests in:
