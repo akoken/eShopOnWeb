@@ -10,8 +10,9 @@ namespace Microsoft.eShopWeb.Acceptance.Features;
 [TestClass]
 public class HelloWorldTests
 {
+    // Unset: the http driver hosts the SUT in-process.
     private static readonly string BaseUrl =
-        Environment.GetEnvironmentVariable("AURA_ACCEPTANCE_BASE_URL") ?? "http://127.0.0.1:5180/";
+        Environment.GetEnvironmentVariable("AURA_ACCEPTANCE_BASE_URL");
 
     // AC-000: bootstrap smoke
     [TestMethod]

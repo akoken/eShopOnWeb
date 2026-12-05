@@ -17,7 +17,8 @@ public static class DriverFactory
         switch (choice)
         {
             case "http":
-                return new HttpDriver(target);
+                // No base URL: host the SUT in-process instead of assuming a server.
+                return HttpDriver.ForTarget(target);
             case "cli":
                 return new CliDriver(target);
             case "library":
