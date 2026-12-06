@@ -6,7 +6,7 @@ using Microsoft.eShopWeb.Web.ViewModels;
 
 namespace Microsoft.eShopWeb.Web.Features.OrderDetails;
 
-public class GetOrderDetailsHandler : IRequestHandler<GetOrderDetails, OrderDetailViewModel?>
+public class GetOrderDetailsHandler : IRequestHandler<GetOrderDetails, GetOrderDetailsResult>
 {
     private readonly IReadRepository<Order> _orderRepository;
 
@@ -15,7 +15,7 @@ public class GetOrderDetailsHandler : IRequestHandler<GetOrderDetails, OrderDeta
         _orderRepository = orderRepository;
     }
 
-    public async ValueTask<OrderDetailViewModel?> Handle(GetOrderDetails request,
+    public async ValueTask<GetOrderDetailsResult> Handle(GetOrderDetails request,
         CancellationToken cancellationToken)
     {
         var spec = new OrderWithItemsByIdSpec(request.OrderId);
@@ -23,9 +23,21 @@ public class GetOrderDetailsHandler : IRequestHandler<GetOrderDetails, OrderDeta
 
         if (order == null)
         {
-            return null;
+            return GetOrderDetailsResult.NotFound();
         }
 
+        // Ownership comes only from the signed-in user's name; deny by default
+        // with an exact, case-sensitive match.
+        if (!string.Equals(order.BuyerId, request.UserName, StringComparison.Ordinal))
+        {
+            return GetOrderDetailsResult.Forbidden();
+        }
+
+        return GetOrderDetailsResult.Found(ToViewModel(order));
+    }
+
+    private static OrderDetailViewModel ToViewModel(Order order)
+    {
         return new OrderDetailViewModel
         {
             OrderDate = order.OrderDate,

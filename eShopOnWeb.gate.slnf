@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "eShopOnWeb.slnx",
+    "projects": [
+      "tests/FunctionalTests/FunctionalTests.csproj",
+      "tests/IntegrationTests/IntegrationTests.csproj",
+      "tests/PublicApiIntegrationTests/PublicApiIntegrationTests.csproj",
+      "tests/UnitTests/UnitTests.csproj"
+    ]
+  }
+}

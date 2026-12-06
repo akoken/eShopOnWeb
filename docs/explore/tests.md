@@ -31,6 +31,34 @@ Some of the things seen in the functional tests include:
 - [Testing endpoints that are secured by authorization](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/FunctionalTests/Web/Controllers/AccountControllerSignIn.cs)
 - [Testing Redirect on anonymous login](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/FunctionalTests/Web/Controllers/OrderControllerIndex.cs)
 
+## Acceptance Tests
+
+The [acceptance test project](https://github.com/NimblePros/eShopOnWeb/tree/main/tests/acceptance) (`tests/acceptance/eShopOnWeb.AcceptanceTests.csproj`, MSTest) checks acceptance criteria end to end over HTTP against the Web app. It is split into layers, and each layer may only talk to the one below it:
+
+- `features/` - the test cases. Each test names the scenario it proves in a `// aura-scenario: <title>` comment directly above the test method. For example, [OrderDetailOwnershipTests](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/acceptance/features/OrderDetailOwnershipTests.cs) checks that an order's detail page is shown only to the buyer who placed the order.
+- `dsl/` - the domain vocabulary the tests use, such as `PlaceOrderAs`, `OpenOrderDetailAs` and `OrderDetailIsAccessDenied`. The DSL never talks to HTTP directly.
+- `drivers/` - the only layer that talks to the app. `HttpDriver` signs in through the Identity login form, keeps one cookie session per buyer, and submits forms with their antiforgery token.
+
+The tests run against a Web app that is already running in the Development environment (in-memory database and seed data). Start the app, then set `AURA_ACCEPTANCE_BASE_URL` to its base address:
+
+```bash
+AURA_ACCEPTANCE_BASE_URL=<base-url-of-the-running-app>/ dotnet test tests/acceptance/eShopOnWeb.AcceptanceTests.csproj
+```
+
+Without `AURA_ACCEPTANCE_BASE_URL` every acceptance test fails with a message that names the variable. A scenario never passes, skips or turns inconclusive without the running app. This also applies to a solution-wide `dotnet test eShopOnWeb.slnx`, which includes this project. To run every other test project without a running app, use the solution filter [`eShopOnWeb.gate.slnf`](https://github.com/NimblePros/eShopOnWeb/blob/main/eShopOnWeb.gate.slnf), which leaves out the acceptance and Playwright projects:
+
+```bash
+dotnet test eShopOnWeb.gate.slnf
+```
+
+A run passes only when its scenarios actually ran. The project points `dotnet test` at [`acceptance.runsettings`](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/acceptance/acceptance.runsettings) through `RunSettingsFilePath`, so every run (local, CI or a gate) follows these rules:
+
+- An inconclusive (`Assert.Inconclusive`) or not-runnable test counts as failed.
+- A run whose `--filter` selects no test fails.
+- A skipped (`[Ignore]`d) test class or method fails the run through `AcceptanceGateGuardTests`, which lists every skipped scenario by name.
+
+Do not switch a scenario off with `[Ignore]`. Fix it or remove it.
+
 ## Architecture Tests
 
 We have examples of architecture tests in the [sadukie/ArchUnitNET-tests branch](https://github.com/NimblePros/eShopOnWeb/tree/sadukie/ArchUnitNET-tests). Sadukie covers these architecture tests in:
@@ -41,6 +69,8 @@ We have examples of architecture tests in the [sadukie/ArchUnitNET-tests branch]
 ## Browser Test Strategy (Playwright)
 
 Use Playwright to verify the system is wired together correctly from the user perspective, not to exhaustively prove every business rule.
+
+The Playwright tests live in `tests/EndToEndTests`. Their `BrowserFixture` starts the Web app with an HTTPS endpoint, so they need a valid, trusted ASP.NET Core developer certificate (`dotnet dev-certs https --trust`). Without one, every test fails before it runs with "Unable to configure HTTPS endpoint. No server certificate was specified, and the default developer certificate could not be found or is out of date." For this reason the test run that gates changes (`dotnet test eShopOnWeb.gate.slnf`) leaves them out. Run them on their own on a machine with a valid certificate.
 
 ### Bad Strategy vs Better Strategy
 
