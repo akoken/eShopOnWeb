@@ -1,0 +1,58 @@
+schema_version: "1.0"
+criteria:
+  - ac_uid: 14262272-1853-47c5-982f-ef4bd21096bb
+    local_id: AC-002
+    brief_origin: 000-order-detail-ownership
+    audience: developer
+    source: native
+    state: new
+    criterion: A signed-in buyer who asks for another buyer's order is refused with ASP.NET Core's standard forbidden result (`Forbid()`, HTTP 403 semantics) and sees none of that order's detail; in a browser they are taken to the "Access denied" page.
+    scenarios:
+      - scenario_uid: ed381e04-62e3-4f83-831d-cf08ff77a129
+        text: Given a signed-in buyer and an existing order placed by a different buyer When the first buyer opens that order's detail page Then the request is refused as forbidden, the buyer is taken to the "Access denied" page, and no detail of that order is shown
+        test_refs:
+          - "tests/acceptance/features/OrderDetailOwnershipTests.cs:Scenario: Another buyer's order is refused with Access denied"
+    method: automated-test
+    persistence: persistent
+  - ac_uid: 3cf42578-0166-4d80-bb84-c5ef1aa13e9a
+    local_id: AC-001
+    brief_origin: 000-order-detail-ownership
+    audience: developer
+    source: native
+    state: new
+    criterion: The owner of an order sees that order's detail.
+    scenarios:
+      - scenario_uid: 2ad081a0-7abc-4e60-8e66-d0192211f37f
+        text: Given a signed-in buyer who placed an order When they open that order's detail page Then the order's detail (number, date, items, total, shipping address) is shown
+        test_refs:
+          - "tests/acceptance/features/OrderDetailOwnershipTests.cs:Scenario: The owner sees their own order detail"
+    method: automated-test
+    persistence: persistent
+  - ac_uid: 64d92341-e4b1-49a3-b6ce-6493f801eb97
+    local_id: AC-004
+    brief_origin: 000-order-detail-ownership
+    audience: developer
+    source: native
+    state: new
+    criterion: Ownership is decided from the signed-in user of the session only; no value carried by the request can make another buyer's order visible.
+    scenarios:
+      - scenario_uid: 9775e5ac-21f7-4cf8-93c1-9b3effcdb3de
+        text: Given a signed-in buyer and an order placed by a different buyer When the first buyer requests that order's detail with the other buyer's identity supplied in the request (for example as a query-string value) Then the request is still refused as forbidden and no detail of that order is shown
+        test_refs:
+          - "tests/acceptance/features/OrderDetailOwnershipTests.cs:Scenario: A buyer identity in the query string cannot unlock another buyer's order"
+    method: automated-test
+    persistence: persistent
+  - ac_uid: 7185958e-605e-4ff7-a99d-cf8f2d2cf4d8
+    local_id: AC-003
+    brief_origin: 000-order-detail-ownership
+    audience: developer
+    source: native
+    state: new
+    criterion: A request for an order number that does not exist answers not found (HTTP 404), distinguishable from the forbidden outcome.
+    scenarios:
+      - scenario_uid: c0af7fe5-0bc9-4c18-845e-b13c967a13e5
+        text: Given a signed-in buyer When they open the detail page of an order number that does not exist Then the answer is not found (404), not bad request (400), and the buyer is not taken to the "Access denied" page
+        test_refs:
+          - "tests/acceptance/features/OrderDetailOwnershipTests.cs:Scenario: A missing order answers not found"
+    method: automated-test
+    persistence: persistent
