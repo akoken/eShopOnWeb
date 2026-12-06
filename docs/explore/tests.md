@@ -39,17 +39,13 @@ The [acceptance test project](https://github.com/NimblePros/eShopOnWeb/tree/main
 - `dsl/` - the domain vocabulary the tests use, such as `PlaceOrderAs`, `OpenOrderDetailAs` and `OrderDetailIsAccessDenied`. The DSL never talks to HTTP directly.
 - `drivers/` - the only layer that talks to the app. `HttpDriver` signs in through the Identity login form, keeps one cookie session per buyer, and submits forms with their antiforgery token.
 
-By default the HTTP driver hosts the Web app in-process with `WebApplicationFactory`, using the Development environment's in-memory database and seed data. You need no running server:
-
-```bash
-dotnet test tests/acceptance/eShopOnWeb.AcceptanceTests.csproj
-```
-
-To run the same tests against an app that is already running in the Development environment, set `AURA_ACCEPTANCE_BASE_URL` to its base address:
+The tests run against a Web app that is already running in the Development environment (in-memory database and seed data). Start the app, then set `AURA_ACCEPTANCE_BASE_URL` to its base address:
 
 ```bash
 AURA_ACCEPTANCE_BASE_URL=<base-url-of-the-running-app>/ dotnet test tests/acceptance/eShopOnWeb.AcceptanceTests.csproj
 ```
+
+Without `AURA_ACCEPTANCE_BASE_URL` every acceptance test fails with a message that names the variable. A scenario never passes, skips or turns inconclusive without the running app. This also applies to a solution-wide `dotnet test eShopOnWeb.slnx`, which includes this project.
 
 A run passes only when its scenarios actually ran. The project points `dotnet test` at [`acceptance.runsettings`](https://github.com/NimblePros/eShopOnWeb/blob/main/tests/acceptance/acceptance.runsettings) through `RunSettingsFilePath`, so every run (local, CI or a gate) follows these rules:
 
@@ -69,6 +65,8 @@ We have examples of architecture tests in the [sadukie/ArchUnitNET-tests branch]
 ## Browser Test Strategy (Playwright)
 
 Use Playwright to verify the system is wired together correctly from the user perspective, not to exhaustively prove every business rule.
+
+The Playwright tests live in `tests/EndToEndTests`. Their `BrowserFixture` starts the Web app with an HTTPS endpoint, so they need a valid, trusted ASP.NET Core developer certificate (`dotnet dev-certs https --trust`). Without one, every test fails before it runs with "Unable to configure HTTPS endpoint. No server certificate was specified, and the default developer certificate could not be found or is out of date." For this reason the solution test run that gates changes excludes them (`--filter "FullyQualifiedName!~EndToEndTests"`). Run them on their own on a machine with a valid certificate.
 
 ### Bad Strategy vs Better Strategy
 

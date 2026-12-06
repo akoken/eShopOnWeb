@@ -17,7 +17,7 @@ public static class DriverFactory
         switch (choice)
         {
             case "http":
-                // No base URL: host the SUT in-process instead of assuming a server.
+                // No base URL fails the test: scenarios run only against the running app.
                 return HttpDriver.ForTarget(target);
             case "cli":
                 return new CliDriver(target);

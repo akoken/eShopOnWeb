@@ -10,7 +10,7 @@ namespace Microsoft.eShopWeb.Acceptance.Features;
 [TestClass]
 public class HelloWorldTests
 {
-    // Unset: the http driver hosts the SUT in-process.
+    // Unset: the http driver fails the test (the app must be running).
     private static readonly string BaseUrl =
         Environment.GetEnvironmentVariable("AURA_ACCEPTANCE_BASE_URL");
 

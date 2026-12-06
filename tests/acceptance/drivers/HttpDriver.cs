@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;   // the one forbidden import lives ONLY in the driver layer
 using System.Text.RegularExpressions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Microsoft.eShopWeb.Acceptance.Drivers;
 
@@ -49,42 +50,30 @@ public sealed class HttpDriver : IAcceptanceDriver, IDisposable
         new Regex("\\bvalue=\"([^\"]*)\"", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private readonly string _baseUrl;
-    private readonly Func<HttpClient> _clientFactory;
     private readonly Dictionary<string, HttpClient> _sessions = new Dictionary<string, HttpClient>();
 
-    // Remote SUT: talks to an already running server at baseUrl.
+    // Talks to the already running server at baseUrl.
     public HttpDriver(string baseUrl)
-        : this(baseUrl, CreateRemoteClient)
-    {
-    }
-
-    private HttpDriver(string baseUrl, Func<HttpClient> clientFactory)
     {
         _baseUrl = baseUrl;
-        _clientFactory = clientFactory;
     }
 
-    // In-process SUT: hosts the Web app inside the test process.
-    public static HttpDriver InProcess()
-    {
-        return new HttpDriver("/", InProcessSut.CreateClient);
-    }
-
-    // The running server named by AURA_ACCEPTANCE_BASE_URL, else the in-process SUT.
+    // The running server named by AURA_ACCEPTANCE_BASE_URL.
     public static HttpDriver FromEnvironment()
     {
         return ForTarget(Environment.GetEnvironmentVariable(BaseUrlVariable));
     }
 
-    // A base URL selects the remote SUT; no base URL selects the in-process SUT.
+    // A scenario runs only against the running app: with no base URL the test
+    // fails here, so it is never skipped, inconclusive or green without the app.
     public static HttpDriver ForTarget(string baseUrl)
     {
-        return string.IsNullOrEmpty(baseUrl) ? InProcess() : new HttpDriver(baseUrl);
-    }
-
-    public static void ShutdownInProcessSut()
-    {
-        InProcessSut.Shutdown();
+        if (string.IsNullOrWhiteSpace(baseUrl))
+        {
+            Assert.Fail(BaseUrlVariable + " is not set. Start the app (aura sut start web) and set " +
+                BaseUrlVariable + " to its base URL, e.g. http://127.0.0.1:<port>/.");
+        }
+        return new HttpDriver(baseUrl);
     }
 
     public Result Fetch(string target)
@@ -212,13 +201,14 @@ public sealed class HttpDriver : IAcceptanceDriver, IDisposable
         HttpClient client;
         if (!_sessions.TryGetValue(session, out client))
         {
-            client = _clientFactory();
+            client = CreateClient();
             _sessions[session] = client;
         }
         return client;
     }
 
-    private static HttpClient CreateRemoteClient()
+    // One client per session: its own cookie jar keeps each buyer signed in.
+    private static HttpClient CreateClient()
     {
         var handler = new HttpClientHandler
         {
